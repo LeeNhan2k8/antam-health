@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<!-- =====================================================================
+  FILE: index.html
+  MỤC ĐÍCH: Khung giao diện (cấu trúc HTML) của ứng dụng "An Tâm Health".
+  - Màn hình 1: Cổng xác thực (Đăng nhập / Đăng ký / Quên mật khẩu)
+  - Màn hình 2: Trang chính gồm các "view": Trang chủ, Đặt khám, Tái khám,
+    Tư vấn từ xa, Dịch vụ tại nhà, Gia đình, Lịch hẹn, Cá nhân
+  - Các hộp thoại (modal): Thành viên gia đình, Tái khám nhanh, Phiếu hẹn,
+    Xác nhận, Bảng CẤP CỨU 115
+  Giao diện chỉ chứa CẤU TRÚC; định dạng nằm ở css/style.css, xử lý ở thư mục js/.
+====================================================================== -->
+<html lang="vi">
+<head>
+  <!-- Bảng mã tiếng Việt & hiển thị chuẩn trên điện thoại -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="An Tâm Health – Đặt lịch khám, quản lý sức khỏe gia đình và gọi cấp cứu 115">
+  <meta name="theme-color" content="#2EC4C6">
+  <title>An Tâm Health – Chăm sóc sức khỏe gia đình</title>
+
+  <!-- Phông chữ Be Vietnam Pro: thiết kế riêng cho tiếng Việt, dấu rõ ràng, dễ đọc -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- File định dạng giao diện -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===================================================================
+    BỘ ICON SVG (SPRITE): khai báo 1 lần, dùng lại bằng <use href="#i-ten-icon">
+    Ẩn hoàn toàn, chỉ làm "kho" icon cho cả trang.
+  ==================================================================== -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-calendar-check" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-hospital" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M12 6v6M9 9h6"/></symbol>
+    <symbol id="i-home-plus" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M12 10v6M9 13h6"/></symbol>
+    <symbol id="i-home-heart" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M12 17.5s-3.2-1.9-3.2-3.9a1.7 1.7 0 0 1 3.2-.8 1.7 1.7 0 0 1 3.2.8c0 2-3.2 3.9-3.2 3.9z"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="M2 2l20 20"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-heart-pulse" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></symbol>
+    <symbol id="i-siren" viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1z"/><path d="M21 12h1M18.5 4.5 18 5M2 12h1M12 2v1M4.93 4.93l.71.71"/></symbol>
+    <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v6M9 11h6"/></symbol>
+    <symbol id="i-pill" viewBox="0 0 24 24"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></symbol>
+    <symbol id="i-stethoscope" viewBox="0 0 24 24"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  </svg>
+
+  <!-- ===================================================================
+    MÀN HÌNH 1: CỔNG XÁC THỰC (AUTH GATE)
+    Luôn hiển thị đầu tiên khi mở trang.
+  ==================================================================== -->
+  <section id="auth-screen" class="screen auth-screen" aria-label="Đăng nhập hệ thống">
+
+    <!-- Khối giới thiệu thương hiệu (bên trái trên máy tính, phía trên trên điện thoại) -->
+    <div class="auth-hero">
+      <div class="brand">
+        <span class="brand__logo" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#fff"/><path d="M20 12h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#2EC4C6"/></svg>
+        </span>
+        <span class="brand__text">
+          <strong>An Tâm Health</strong>
+          <small>Bệnh viện Đa khoa An Tâm</small>
+        </span>
+      </div>
+      <h1 class="auth-hero__title">Chăm sóc sức khỏe<br>cả gia đình bạn</h1>
+      <!-- Danh sách tính năng nổi bật -->
+      <ul class="auth-hero__features">
+        <li><svg class="icon"><use href="#i-calendar-check"/></svg> Đặt lịch khám, không cần xếp hàng</li>
+        <li><svg class="icon"><use href="#i-users"/></svg> Hồ sơ sức khỏe cho mọi thành viên</li>
+        <li><svg class="icon"><use href="#i-home-plus"/></svg> Bác sĩ, điều dưỡng đến tận nhà</li>
+        <li><svg class="icon"><use href="#i-siren"/></svg> Gọi cấp cứu 115 &amp; hướng dẫn sơ cứu</li>
+      </ul>
+    </div>
+
+    <!-- Thẻ trắng chứa các biểu mẫu -->
+    <div class="auth-card">
+
+      <!-- Thanh chuyển tab Đăng nhập / Đăng ký -->
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab is-active" role="tab" data-auth-goto="login" aria-selected="true">Đăng nhập</button>
+        <button type="button" class="auth-tab" role="tab" data-auth-goto="register" aria-selected="false">Đăng ký</button>
+      </div>
+
+      <!-- ---------- BIỂU MẪU ĐĂNG NHẬP ---------- -->
+      <form id="login-form" class="auth-view is-active" data-auth-view="login" novalidate>
+        <h2 class="auth-view__title">Chào mừng trở lại 👋</h2>
+        <p class="muted">Đăng nhập để quản lý lịch khám và hồ sơ sức khỏe gia đình.</p>
+
+        <!-- Hộp thông báo lỗi / thành công chung của form -->
+        <div class="alert" id="login-alert" role="alert" hidden></div>
+
+        <!-- Ô Tên tài khoản -->
+        <div class="form-group">
+          <label for="login-username">Tên tài khoản</label>
+          <div class="input-with-icon">
+            <svg class="icon"><use href="#i-user"/></svg>
+            <input type="text" id="login-username" name="username" autocomplete="username" placeholder="Nhập tên tài khoản">
+          </div>
+          <p class="field-error" data-error-for="login-username"></p>
+        </div>
+
+        <!-- Ô Mật khẩu + nút con mắt ẩn/hiện + nút Quên mật khẩu ngay bên dưới -->
+        <div class="form-group">
+          <label for="login-password">Mật khẩu</label>
+          <div class="input-with-icon password-field">
+            <svg class="icon"><use href="#i-lock"/></svg>
+            <input type="password" id="login-password" name="password" autocomplete="current-password" placeholder="Nhập mật khẩu">
+            <button type="button" class="toggle-password" data-target="login-password" aria-label="Hiện mật khẩu">
+              <svg class="icon"><use href="#i-eye"/></svg>
+            </button>
+          </div>
+          <p class="field-error" data-error-for="login-password"></p>
+          <button type="button" class="link-btn forgot-link" data-auth-goto="forgot">Quên mật khẩu?</button>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-submit">Đăng nhập</button>
+        <p class="auth-switch">Chưa có tài khoản? <button type="button" class="link-btn" data-auth-goto="register">Đăng ký ngay</button></p>
+
+        <!-- Khung tài khoản dùng sẵn (js/accounts.js điền nội dung) -->
+        <div class="preset-accounts" id="preset-accounts" hidden></div>
+
+        <!-- Cho biết dữ liệu đang lưu ở đâu: file trên máy chủ hay trình duyệt -->
+        <p class="storage-mode" id="storage-mode"></p>
+      </form>
+
+      <!-- ---------- BIỂU MẪU ĐĂNG KÝ (9 TRƯỜNG BẮT BUỘC) ---------- -->
+      <form id="register-form" class="auth-view" data-auth-view="register" novalidate>
+        <h2 class="auth-view__title">Tạo tài khoản mới</h2>
+        <p class="muted">Vui lòng điền chính xác thông tin để bệnh viện xác nhận hồ sơ. Tất cả các ô đều bắt buộc.</p>
+
+        <div class="alert" id="register-alert" role="alert" hidden></div>
+
+        <!-- Lưới 2 cột trên màn hình lớn, 1 cột trên điện thoại -->
+        <div class="form-grid">
+          <!-- 1. Họ và tên -->
+          <div class="form-group">
+            <label for="reg-fullname">1. Họ và tên <span class="req">*</span></label>
+            <input type="text" id="reg-fullname" autocomplete="name" placeholder="VD: Nguyễn Văn An">
+            <p class="field-error" data-error-for="reg-fullname"></p>
+          </div>
+          <!-- 2. Tên tài khoản -->
+          <div class="form-group">
+            <label for="reg-username">2. Tên tài khoản <span class="req">*</span></label>
+            <input type="text" id="reg-username" autocomplete="username" placeholder="4–20 ký tự: chữ, số, dấu _ hoặc .">
+            <p class="field-error" data-error-for="reg-username"></p>
+          </div>
+          <!-- 3. Mật khẩu (có con mắt) -->
+          <div class="form-group">
+            <label for="reg-password">3. Mật khẩu <span class="req">*</span></label>
+            <div class="password-field">
+              <input type="password" id="reg-password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự, gồm chữ và số">
+              <button type="button" class="toggle-password" data-target="reg-password" aria-label="Hiện mật khẩu">
+                <svg class="icon"><use href="#i-eye"/></svg>
+              </button>
+            </div>
+            <p class="field-error" data-error-for="reg-password"></p>
+          </div>
+          <!-- 4. Email -->
+          <div class="form-group">
+            <label for="reg-email">4. Email <span class="req">*</span></label>
+            <input type="email" id="reg-email" autocomplete="email" placeholder="VD: nguyenvanan@gmail.com">
+            <p class="field-error" data-error-for="reg-email"></p>
+          </div>
+          <!-- 5. Ngày sinh -->
+          <div class="form-group">
+            <label for="reg-dob">5. Ngày tháng năm sinh <span class="req">*</span></label>
+            <input type="date" id="reg-dob" autocomplete="bday">
+            <p class="field-error" data-error-for="reg-dob"></p>
+          </div>
+          <!-- 6. Số CCCD -->
+          <div class="form-group">
+            <label for="reg-cccd">6. Số CCCD <span class="req">*</span></label>
+            <input type="text" id="reg-cccd" inputmode="numeric" maxlength="12" placeholder="Đủ 12 chữ số">
+            <p class="field-error" data-error-for="reg-cccd"></p>
+          </div>
+          <!-- 7. Số thẻ BHYT -->
+          <div class="form-group">
+            <label for="reg-bhyt">7. Mã thẻ BHYT <span class="req">*</span></label>
+            <input type="text" id="reg-bhyt" maxlength="15" placeholder="VD: DN4790123456789 hoặc 10 số BHXH">
+            <p class="field-hint">Mã 15 ký tự in trên thẻ giấy, hoặc mã số BHXH 10 chữ số (thẻ điện tử VssID).</p>
+            <p class="field-error" data-error-for="reg-bhyt"></p>
+          </div>
+          <!-- 8. Số điện thoại -->
+          <div class="form-group">
+            <label for="reg-phone">8. Số điện thoại <span class="req">*</span></label>
+            <input type="tel" id="reg-phone" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="VD: 0912345678">
+            <p class="field-error" data-error-for="reg-phone"></p>
+          </div>
+          <!-- 9. Địa chỉ nhà (chiếm trọn 2 cột) -->
+          <div class="form-group form-group--full">
+            <label for="reg-address">9. Địa chỉ nhà chi tiết <span class="req">*</span></label>
+            <textarea id="reg-address" rows="2" autocomplete="street-address" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố"></textarea>
+            <p class="field-hint">Địa chỉ này sẽ hiển thị cỡ chữ lớn khi bạn gọi cấp cứu 115.</p>
+            <p class="field-error" data-error-for="reg-address"></p>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="register-submit">Tạo tài khoản</button>
+        <p class="auth-switch">Đã có tài khoản? <button type="button" class="link-btn" data-auth-goto="login">Đăng nhập</button></p>
+      </form>
+
+      <!-- ---------- BIỂU MẪU QUÊN MẬT KHẨU ---------- -->
+      <form id="forgot-form" class="auth-view" data-auth-view="forgot" novalidate>
+        <button type="button" class="back-link" data-auth-goto="login">
+          <svg class="icon"><use href="#i-arrow-left"/></svg> Quay lại đăng nhập
+        </button>
+        <h2 class="auth-view__title">Quên mật khẩu</h2>
+        <p class="muted">Nhập email bạn đã dùng khi đăng ký. Hệ thống sẽ gửi mật khẩu khôi phục về email đó.</p>
+
+        <div class="alert" id="forgot-alert" role="alert" hidden></div>
+
+        <div class="form-group">
+          <label for="forgot-email">Email đã đăng ký</label>
+          <div class="input-with-icon">
+            <svg class="icon"><use href="#i-mail"/></svg>
+            <input type="email" id="forgot-email" autocomplete="email" placeholder="VD: nguyenvanan@gmail.com">
+          </div>
+          <p class="field-error" data-error-for="forgot-email"></p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="forgot-submit">Gửi mật khẩu khôi phục</button>
+
+        <!-- Khối kết quả: hiện ra sau khi gửi mail thành công -->
+        <div class="forgot-result" id="forgot-result" hidden></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+    MÀN HÌNH 2: TRANG CHÍNH (MAIN DASHBOARD) – chỉ hiện sau khi đăng nhập
+  ==================================================================== -->
+  <div id="app-screen" class="screen app-screen" hidden>
+
+    <!-- Thanh điều hướng: dưới đáy trên điện thoại, cột bên trái trên máy tính -->
+    <nav class="app-nav" aria-label="Điều hướng chính">
+      <div class="app-nav__brand">
+        <span class="brand__logo brand__logo--sm" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#2EC4C6"/><path d="M20 12h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#fff"/></svg>
+        </span>
+        <strong>An Tâm Health</strong>
+      </div>
+      <button type="button" class="nav-item is-active" data-go="home"><svg class="icon"><use href="#i-home"/></svg><span>Trang chủ</span></button>
+      <button type="button" class="nav-item" data-go="appointments"><svg class="icon"><use href="#i-calendar"/></svg><span>Lịch hẹn</span></button>
+      <button type="button" class="nav-item" data-go="family"><svg class="icon"><use href="#i-users"/></svg><span>Gia đình</span></button>
+      <button type="button" class="nav-item" data-go="profile"><svg class="icon"><use href="#i-user"/></svg><span>Cá nhân</span></button>
+    </nav>
+
+    <main class="app-main" id="app-main">
+
+      <!-- ============ VIEW: TRANG CHỦ ============ -->
+      <section class="view is-active" data-view="home" aria-label="Trang chủ">
+        <!-- Đầu trang màu xanh ngọc (theo ảnh mẫu) với lời chào & chuông thông báo -->
+        <header class="home-header">
+          <div class="home-header__top">
+            <div class="home-header__greet">
+              <div class="avatar avatar--light" id="home-avatar">?</div>
+              <div>
+                <p class="home-header__hello">Xin chào,</p>
+                <h1 class="home-header__name" id="home-user-name">...</h1>
+              </div>
+            </div>
+            <button type="button" class="header-icon-btn" data-go="appointments" aria-label="Lịch hẹn sắp tới">
+              <svg class="icon"><use href="#i-bell"/></svg>
+              <span class="badge-dot" id="bell-badge" hidden>0</span>
+            </button>
+          </div>
+          <!-- Thẻ BHYT tóm tắt -->
+          <div class="insurance-chip" id="home-insurance">
+            <svg class="icon"><use href="#i-shield"/></svg>
+            <span>BHYT: <strong id="home-bhyt">...</strong></span>
+          </div>
+        </header>
+
+        <!-- Lưới dịch vụ chính: các ô vuông trắng bo góc, icon xanh ngọc -->
+        <div class="service-panel">
+          <div class="service-grid">
+            <button type="button" class="service-tile" data-go="booking">
+              <span class="service-tile__icon"><svg class="icon"><use href="#i-hospital"/></svg></span>
+              <span class="service-tile__label">Đặt khám tại viện</span>
+            </button>
+            <button type="button" class="service-tile" data-go="revisit">
+              <span class="service-tile__icon tone-blue"><svg class="icon"><use href="#i-repeat"/></svg></span>
+              <span class="service-tile__label">Hẹn tái khám</span>
+            </button>
+            <button type="button" class="service-tile" data-go="tele">
+              <span class="service-tile__icon tone-purple"><svg class="icon"><use href="#i-video"/></svg></span>
+              <span class="service-tile__label">Tư vấn từ xa</span>
+            </button>
+            <button type="button" class="service-tile" data-go="homeservice" data-home-tab-open="visit">
+              <span class="service-tile__icon tone-orange"><svg class="icon"><use href="#i-home-plus"/></svg></span>
+              <span class="service-tile__label">Khám tại nhà</span>
+            </button>
+            <button type="button" class="service-tile" data-go="homeservice" data-home-tab-open="care">
+              <span class="service-tile__icon tone-pink"><svg class="icon"><use href="#i-home-heart"/></svg></span>
+              <span class="service-tile__label">Chăm sóc tại nhà</span>
+            </button>
+            <button type="button" class="service-tile" data-go="family">
+              <span class="service-tile__icon tone-green"><svg class="icon"><use href="#i-users"/></svg></span>
+              <span class="service-tile__label">Hồ sơ gia đình</span>
+            </button>
+            <button type="button" class="service-tile" data-go="appointments">
+              <span class="service-tile__icon tone-blue"><svg class="icon"><use href="#i-calendar-check"/></svg></span>
+              <span class="service-tile__label">Lịch hẹn của tôi</span>
+            </button>
+            <button type="button" class="service-tile service-tile--danger" data-open-emergency>
+              <span class="service-tile__icon tone-red"><svg class="icon"><use href="#i-siren"/></svg></span>
+              <span class="service-tile__label">Cấp cứu 115</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Băng-rôn quảng bá dịch vụ tư vấn từ xa (giống ảnh mẫu Medpro) -->
+        <div class="promo-banner">
+          <div class="promo-banner__text">
+            <h2>Tư vấn khám bệnh từ xa</h2>
+            <p>Gọi video với bác sĩ chuyên khoa ngay tại nhà, không cần chờ đợi.</p>
+            <button type="button" class="btn btn-white" data-go="tele">Đặt tư vấn ngay</button>
+          </div>
+          <div class="promo-banner__art" aria-hidden="true">
+            <svg class="icon"><use href="#i-stethoscope"/></svg>
+          </div>
+        </div>
+
+        <!-- Lịch hẹn sắp tới -->
+        <section class="home-section">
+          <div class="section-head">
+            <h2>Lịch hẹn sắp tới</h2>
+            <button type="button" class="link-btn" data-go="appointments">Xem tất cả</button>
+          </div>
+          <div id="home-upcoming" class="stack"></div>
+        </section>
+
+        <!-- Thành viên gia đình -->
+        <section class="home-section">
+          <div class="section-head">
+            <h2>Gia đình của bạn</h2>
+            <button type="button" class="link-btn" data-go="family">Quản lý</button>
+          </div>
+          <div id="home-family" class="family-strip"></div>
+        </section>
+
+        <!-- Bác sĩ nổi bật (thẻ trượt ngang như ảnh mẫu) -->
+        <section class="home-section">
+          <div class="section-head">
+            <h2>Gặp bác sĩ – Tư vấn trực tuyến</h2>
+            <button type="button" class="link-btn" data-go="tele">Xem thêm</button>
+          </div>
+          <div id="home-doctors" class="doctor-scroller"></div>
+        </section>
+      </section>
+
+      <!-- ============ VIEW: ĐẶT KHÁM TẠI BỆNH VIỆN ============ -->
+      <section class="view" data-view="booking" aria-label="Đặt khám tại bệnh viện">
+        <header class="view-header">
+          <button type="button" class="back-btn" data-go="home" aria-label="Quay lại"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+          <div>
+            <h1>Đặt khám tại bệnh viện</h1>
+            <p>Chọn chuyên khoa, bác sĩ và giờ khám phù hợp</p>
+          </div>
+        </header>
+
+        <form id="booking-form" class="card form-card" novalidate>
+          <div class="alert" data-form-alert hidden></div>
+
+          <!-- Bước 1: Người khám -->
+          <div class="form-step">
+            <h3 class="form-step__title"><span class="step-num">1</span> Ai đi khám?</h3>
+            <select id="booking-patient" data-patient-select required></select>
+          </div>
+
+          <!-- Bước 2: Chuyên khoa & bác sĩ -->
+          <div class="form-step">
+            <h3 class="form-step__title"><span class="step-num">2</span> Chuyên khoa &amp; bác sĩ</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="booking-specialty">Chuyên khoa</label>
+                <select id="booking-specialty" data-specialty-select required></select>
+              </div>
+              <div class="form-group">
+                <label for="booking-doctor">Bác sĩ</label>
+                <select id="booking-doctor" required disabled>
+                  <option value="">— Chọn chuyên khoa trước —</option>
+                </select>
+              </div>
+            </div>
+            <div id="booking-doctor-info" class="doctor-info" hidden></div>
+          </div>
+
+          <!-- Bước 3: Ngày & giờ -->
+          <div class="form-step">
+            <h3 class="form-step__title"><span class="step-num">3</span> Ngày &amp; khung giờ trống</h3>
+            <div class="form-group">
+              <label for="booking-date">Ngày khám</label>
+              <input type="date" id="booking-date" data-min-today required>
+            </div>
+            <div id="booking-slots" class="slot-picker"></div>
+          </div>
+
+          <!-- Bước 4: Đối tượng khám -->
+          <div class="form-step">
+            <h3 class="form-step__title"><span class="step-num">4</span> Đối tượng khám</h3>
+            <div class="choice-group">
+              <label class="choice-card">
+                <input type="radio" name="booking-payment" value="BHYT" checked>
+                <span class="choice-card__body"><svg class="icon"><use href="#i-shield"/></svg><strong>Bảo hiểm y tế</strong><small>Thanh toán theo quy định BHYT</small></span>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="booking-payment" value="Dịch vụ">
+                <span class="choice-card__body"><svg class="icon"><use href="#i-stethoscope"/></svg><strong>Khám dịch vụ</strong><small>Chủ động chọn bác sĩ, ít chờ đợi</small></span>
+              </label>
+            </div>
+            <p class="note-box" id="booking-payment-note"></p>
+          </div>
+
+          <!-- Lý do khám -->
+          <div class="form-group">
+            <label for="booking-reason">Lý do khám / triệu chứng (không bắt buộc)</label>
+            <textarea id="booking-reason" rows="3" maxlength="500" placeholder="VD: Đau đầu, chóng mặt 3 ngày nay..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Xác nhận đặt lịch</button>
+        </form>
+      </section>
+
+      <!-- ============ VIEW: HẸN TÁI KHÁM ============ -->
+      <section class="view" data-view="revisit" aria-label="Hẹn tái khám">
+        <header class="view-header">
+          <button type="button" class="back-btn" data-go="home" aria-label="Quay lại"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+          <div>
+            <h1>Hẹn lịch tái khám</h1>
+            <p>Các lần khám cũ, đơn thuốc và lịch hẹn tái khám</p>
+          </div>
+        </header>
+        <div id="revisit-list" class="stack"></div>
+      </section>
+
+      <!-- ============ VIEW: TƯ VẤN TỪ XA (TELEHEALTH) ============ -->
+      <section class="view" data-view="tele" aria-label="Tư vấn bác sĩ từ xa">
+        <header class="view-header">
+          <button type="button" class="back-btn" data-go="home" aria-label="Quay lại"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+          <div>
+            <h1>Tư vấn bác sĩ từ xa</h1>
+            <p>Gọi video hoặc chat trực tuyến với bác sĩ chuyên khoa</p>
+          </div>
+        </header>
+
+        <!-- Cảnh báo: tình huống khẩn cấp không dùng tư vấn từ xa -->
+        <div class="warning-strip">
+          <svg class="icon"><use href="#i-alert"/></svg>
+          <p>Nếu có dấu hiệu nguy hiểm (đau ngực, khó thở, yếu liệt, co giật...) hãy <button type="button" class="link-btn link-btn--danger" data-open-emergency>gọi cấp cứu 115</button> ngay.</p>
+        </div>
+
+        <form id="tele-form" class="card form-card" novalidate>
+          <div class="alert" data-form-alert hidden></div>
+
+          <div class="form-step">
+            <h3 class="form-step__title"><span class="step-num">1</span> Người cần tư vấn &amp; hình thức</h3>
+            <select id="tele-patient" data-patient-select required></select>
+            <div class="choice-group">
+              <label class="choice-card">
+                <input type="radio" name="tele-mode" value="video" checked>
+                <span class="choice-card__body"><svg class="icon"><use href="#i-video"/></svg><strong>Gọi Video</strong><small>Bác sĩ nhìn thấy triệu chứng</small></span>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="tele-mode" value="chat">
+                <span class="choice-card__body"><svg class="icon"><use href="#i-message"/></svg><strong>Chat trực tuyến</strong><small>Nhắn tin, gửi ảnh kết quả</small></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-step">
+            <h3 class="form-step__title"><span class="step-num">2</span> Chọn bác sĩ</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="tele-specialty">Chuyên khoa</label>
+                <select id="tele-specialty" data-specialty-select required></select>
+              </div>
+              <div class="form-group">
+                <label for="tele-doctor">Bác sĩ</label>
+                <select id="tele-doctor" required disabled>
+                  <option value="">— Chọn chuyên khoa trước —</option>
+                </select>
+              </div>
+            </div>
+            <div id="tele-doctor-info" class="doctor-info" hidden></div>
+          </div>
+
+          <div class="form-step">
+            <h3 class="form-step__title"><span class="step-num">3</span> Ngày &amp; giờ tư vấn</h3>
+            <div class="form-group">
+              <label for="tele-date">Ngày tư vấn</label>
+              <input type="date" id="tele-date" data-min-today required>
+            </div>
+            <div id="tele-slots" class="slot-picker"></div>
+          </div>
+
+          <div class="form-step">
+            <h3 class="form-step__title"><span class="step-num">4</span> Mô tả triệu chứng</h3>
+            <div class="form-group">
+              <label for="tele-duration">Triệu chứng xuất hiện từ khi nào?</label>
+              <select id="tele-duration">
+                <option value="Dưới 24 giờ">Dưới 24 giờ</option>
+                <option value="1 – 3 ngày">1 – 3 ngày</option>
+                <option value="4 – 7 ngày">4 – 7 ngày</option>
+                <option value="Trên 1 tuần">Trên 1 tuần</option>
+                <option value="Bệnh mạn tính, cần tư vấn định kỳ">Bệnh mạn tính, cần tư vấn định kỳ</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="tele-symptoms">Mô tả chi tiết <span class="req">*</span></label>
+              <textarea id="tele-symptoms" rows="4" maxlength="1000" placeholder="VD: Ho khan, sốt nhẹ 37,8°C buổi chiều, đau rát họng, đã uống Paracetamol..."></textarea>
+              <p class="field-hint"><span id="tele-symptoms-count">0</span>/1000 ký tự – mô tả càng rõ, bác sĩ tư vấn càng chính xác.</p>
+            </div>
+          </div>
+
+          <p class="note-box" id="tele-fee-note">Phí tư vấn sẽ hiển thị sau khi chọn bác sĩ.</p>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Đặt lịch tư vấn</button>
+        </form>
+      </section>
+
+      <!-- ============ VIEW: DỊCH VỤ TẠI NHÀ (KHÁM + CHĂM SÓC) ============ -->
+      <section class="view" data-view="homeservice" aria-label="Dịch vụ y tế tại nhà">
+        <header class="view-header">
+          <button type="button" class="back-btn" data-go="home" aria-label="Quay lại"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+          <div>
+            <h1>Dịch vụ y tế tại nhà</h1>
+            <p>Bác sĩ và điều dưỡng đến tận nơi</p>
+          </div>
+        </header>
+
+        <!-- Tab chuyển giữa Khám tại nhà và Chăm sóc tại nhà -->
+        <div class="segmented" role="tablist">
+          <button type="button" class="segmented__btn is-active" data-home-tab="visit" role="tab">
+            <svg class="icon"><use href="#i-home-plus"/></svg> Đặt khám tại nhà
+          </button>
+          <button type="button" class="segmented__btn" data-home-tab="care" role="tab">
+            <svg class="icon"><use href="#i-home-heart"/></svg> Chăm sóc tại nhà
+          </button>
+        </div>
+
+        <!-- ----- Form KHÁM TẠI NHÀ ----- -->
+        <form id="homevisit-form" class="card form-card home-panel is-active" data-home-panel="visit" novalidate>
+          <div class="alert" data-form-alert hidden></div>
+          <p class="muted">Bác sĩ đến tận nhà khám tổng quát, lấy mẫu xét nghiệm – kết quả trả qua ứng dụng.</p>
+
+          <div class="form-group">
+            <label for="hv-patient">Người được khám</label>
+            <select id="hv-patient" data-patient-select required></select>
+          </div>
+
+          <!-- Địa chỉ: dùng địa chỉ đã đăng ký hoặc nhập địa chỉ khác -->
+          <fieldset class="form-group">
+            <legend>Địa chỉ khám</legend>
+            <label class="radio-line">
+              <input type="radio" name="hv-address-type" value="registered" checked>
+              <span>Địa chỉ đã đăng ký: <strong data-registered-address>...</strong></span>
+            </label>
+            <label class="radio-line">
+              <input type="radio" name="hv-address-type" value="other">
+              <span>Địa chỉ khác</span>
+            </label>
+            <textarea id="hv-other-address" rows="2" placeholder="Nhập địa chỉ chi tiết nơi bác sĩ cần đến" hidden></textarea>
+          </fieldset>
+
+          <!-- Danh sách dịch vụ (JS tạo checkbox từ data.js) -->
+          <fieldset class="form-group">
+            <legend>Dịch vụ cần thực hiện</legend>
+            <div id="hv-services" class="check-list"></div>
+          </fieldset>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="hv-date">Ngày khám</label>
+              <input type="date" id="hv-date" data-min-today required>
+            </div>
+            <div class="form-group">
+              <label for="hv-window">Khung giờ</label>
+              <select id="hv-window" data-window-select required></select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="hv-note">Ghi chú cho bác sĩ</label>
+            <textarea id="hv-note" rows="2" maxlength="500" placeholder="VD: Nhà trong hẻm, gọi trước 15 phút; bệnh nhân nằm tại giường..."></textarea>
+          </div>
+
+          <div class="total-line">Tạm tính: <strong id="hv-total">0đ</strong></div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Đặt bác sĩ đến nhà</button>
+        </form>
+
+        <!-- ----- Form CHĂM SÓC TẠI NHÀ ----- -->
+        <form id="homecare-form" class="card form-card home-panel" data-home-panel="care" novalidate>
+          <div class="alert" data-form-alert hidden></div>
+          <p class="muted">Điều dưỡng, kỹ thuật viên được đào tạo bài bản thực hiện thủ thuật tại nhà.</p>
+
+          <div class="form-group">
+            <label for="hc-patient">Người được chăm sóc</label>
+            <select id="hc-patient" data-patient-select required></select>
+          </div>
+
+          <div class="form-group">
+            <label for="hc-service">Dịch vụ</label>
+            <select id="hc-service" required></select>
+            <p class="field-hint" id="hc-service-desc"></p>
+          </div>
+
+          <!-- Chỉ hiện khi dịch vụ yêu cầu chỉ định bác sĩ (truyền dịch, tiêm, đặt sonde) -->
+          <label class="checkbox-line prescription-check" id="hc-prescription-group" hidden>
+            <input type="checkbox" id="hc-prescription">
+            <span>Tôi xác nhận đã có <strong>chỉ định / đơn thuốc của bác sĩ</strong> cho dịch vụ này và sẽ xuất trình khi điều dưỡng đến.</span>
+          </label>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="hc-sessions">Số buổi</label>
+              <input type="number" id="hc-sessions" min="1" max="30" value="1" required>
+            </div>
+            <div class="form-group">
+              <label for="hc-date">Ngày bắt đầu</label>
+              <input type="date" id="hc-date" data-min-today required>
+            </div>
+            <div class="form-group">
+              <label for="hc-window">Khung giờ</label>
+              <select id="hc-window" data-window-select required></select>
+            </div>
+          </div>
+
+          <fieldset class="form-group">
+            <legend>Địa chỉ</legend>
+            <label class="radio-line">
+              <input type="radio" name="hc-address-type" value="registered" checked>
+              <span>Địa chỉ đã đăng ký: <strong data-registered-address>...</strong></span>
+            </label>
+            <label class="radio-line">
+              <input type="radio" name="hc-address-type" value="other">
+              <span>Địa chỉ khác</span>
+            </label>
+            <textarea id="hc-other-address" rows="2" placeholder="Nhập địa chỉ chi tiết" hidden></textarea>
+          </fieldset>
+
+          <div class="form-group">
+            <label for="hc-note">Tình trạng / ghi chú</label>
+            <textarea id="hc-note" rows="2" maxlength="500" placeholder="VD: Vết mổ ruột thừa 7 ngày, cần cắt chỉ..."></textarea>
+          </div>
+
+          <div class="total-line">Tạm tính: <strong id="hc-total">0đ</strong></div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Đặt điều dưỡng</button>
+        </form>
+      </section>
+
+      <!-- ============ VIEW: HỒ SƠ GIA ĐÌNH ============ -->
+      <section class="view" data-view="family" aria-label="Hồ sơ gia đình">
+        <header class="view-header">
+          <button type="button" class="back-btn" data-go="home" aria-label="Quay lại"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+          <div>
+            <h1>Hồ sơ sức khỏe gia đình</h1>
+            <p>Bệnh nền và lưu ý của từng người giúp bác sĩ &amp; cấp cứu xử trí chính xác</p>
+          </div>
+        </header>
+        <button type="button" class="btn btn-primary btn-lg add-member-btn" id="add-member-btn">
+          <svg class="icon"><use href="#i-plus"/></svg> Thêm thành viên gia đình
+        </button>
+        <div id="family-list" class="member-grid"></div>
+      </section>
+
+      <!-- ============ VIEW: LỊCH HẸN CỦA TÔI ============ -->
+      <section class="view" data-view="appointments" aria-label="Lịch hẹn">
+        <header class="view-header">
+          <button type="button" class="back-btn" data-go="home" aria-label="Quay lại"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+          <div>
+            <h1>Lịch hẹn của tôi</h1>
+            <p>Tất cả lịch khám của bạn và gia đình</p>
+          </div>
+        </header>
+        <!-- Bộ lọc trạng thái -->
+        <div class="segmented" role="tablist">
+          <button type="button" class="segmented__btn is-active" data-appt-filter="upcoming">Sắp tới</button>
+          <button type="button" class="segmented__btn" data-appt-filter="past">Đã qua</button>
+          <button type="button" class="segmented__btn" data-appt-filter="cancelled">Đã hủy</button>
+        </div>
+        <div id="appointments-list" class="stack"></div>
+      </section>
+
+      <!-- ============ VIEW: CÁ NHÂN ============ -->
+      <section class="view" data-view="profile" aria-label="Thông tin cá nhân">
+        <header class="view-header">
+          <button type="button" class="back-btn" data-go="home" aria-label="Quay lại"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+          <div>
+            <h1>Thông tin cá nhân</h1>
+            <p>Tài khoản và thông tin liên hệ khẩn cấp</p>
+          </div>
+        </header>
+        <div id="profile-card" class="card profile-card"></div>
+
+        <!-- Cập nhật SĐT & địa chỉ (dùng cho cấp cứu và khám tại nhà) -->
+        <form id="profile-form" class="card form-card" novalidate>
+          <h3>Cập nhật thông tin liên hệ</h3>
+          <div class="alert" data-form-alert hidden></div>
+          <div class="form-group">
+            <label for="pf-phone">Số điện thoại</label>
+            <input type="tel" id="pf-phone" inputmode="numeric" maxlength="10">
+            <p class="field-error" data-error-for="pf-phone"></p>
+          </div>
+          <div class="form-group">
+            <label for="pf-address">Địa chỉ nhà chi tiết</label>
+            <textarea id="pf-address" rows="2"></textarea>
+            <p class="field-error" data-error-for="pf-address"></p>
+          </div>
+          <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+        </form>
+
+        <button type="button" class="btn btn-outline-danger btn-block btn-lg" id="logout-btn">
+          <svg class="icon"><use href="#i-logout"/></svg> Đăng xuất
+        </button>
+      </section>
+    </main>
+  </div>
+
+
+  <!-- ===================================================================
+    MÀN HÌNH 3: GIAO DIỆN BÁC SĨ – hiện khi đăng nhập bằng tài khoản bác sĩ
+    Bố cục giống trang bệnh nhân (thanh điều hướng + các trang con) để dễ làm quen.
+  ==================================================================== -->
+  <div id="doctor-screen" class="screen app-screen doctor-screen" hidden>
+
+    <nav class="app-nav" aria-label="Điều hướng bác sĩ">
+      <div class="app-nav__brand">
+        <span class="brand__logo brand__logo--sm" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#2EC4C6"/><path d="M20 12h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#fff"/></svg>
+        </span>
+        <strong>An Tâm <span class="doctor-badge">Bác sĩ</span></strong>
+      </div>
+      <button type="button" class="nav-item is-active" data-doctor-go="schedule"><svg class="icon"><use href="#i-calendar-check"/></svg><span>Lịch khám</span></button>
+      <button type="button" class="nav-item" data-doctor-go="patients"><svg class="icon"><use href="#i-users"/></svg><span>Bệnh nhân</span></button>
+      <button type="button" class="nav-item" data-doctor-go="profile"><svg class="icon"><use href="#i-user"/></svg><span>Cá nhân</span></button>
+    </nav>
+
+    <main class="app-main">
+
+      <!-- ============ VIEW BÁC SĨ: LỊCH KHÁM ============ -->
+      <section class="view is-active" data-doctor-view="schedule" aria-label="Lịch khám của bác sĩ">
+        <header class="home-header doctor-header">
+          <div class="home-header__top">
+            <div class="home-header__greet">
+              <div class="avatar avatar--light" id="dr-avatar">?</div>
+              <div>
+                <p class="home-header__hello" id="dr-today">Hôm nay</p>
+                <h1 class="home-header__name doctor-header__name" id="dr-name">...</h1>
+                <p class="doctor-header__sub" id="dr-specialty"></p>
+              </div>
+            </div>
+            <button type="button" class="header-icon-btn" id="dr-refresh" aria-label="Tải lại danh sách lịch khám">
+              <svg class="icon"><use href="#i-repeat"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- 3 ô thống kê nhanh; bấm vào ô để lọc danh sách -->
+        <div class="dr-stats" id="dr-stats">
+          <button type="button" class="dr-stat dr-stat--waiting" data-dr-filter="waiting">
+            <strong id="dr-stat-waiting">0</strong><span>Chờ khám</span>
+          </button>
+          <button type="button" class="dr-stat dr-stat--today" data-dr-filter="today">
+            <strong id="dr-stat-today">0</strong><span>Lịch hôm nay</span>
+          </button>
+          <button type="button" class="dr-stat dr-stat--done" data-dr-filter="done">
+            <strong id="dr-stat-done">0</strong><span>Đã khám</span>
+          </button>
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="Lọc lịch khám">
+          <button type="button" class="segmented__btn is-active" data-dr-filter="waiting" role="tab">Chờ khám</button>
+          <button type="button" class="segmented__btn" data-dr-filter="today" role="tab">Hôm nay</button>
+          <button type="button" class="segmented__btn" data-dr-filter="done" role="tab">Đã khám</button>
+          <button type="button" class="segmented__btn" data-dr-filter="cancelled" role="tab">Đã hủy</button>
+        </div>
+        <div id="dr-appointments" class="stack"></div>
+      </section>
+
+      <!-- ============ VIEW BÁC SĨ: DANH SÁCH BỆNH NHÂN ============ -->
+      <section class="view" data-doctor-view="patients" aria-label="Bệnh nhân của tôi">
+        <header class="view-header">
+          <div>
+            <h1>Bệnh nhân của tôi</h1>
+            <p>Những người đã đặt lịch khám hoặc tư vấn với bạn</p>
+          </div>
+        </header>
+        <div class="form-group">
+          <label for="dr-patient-search" class="sr-only">Tìm bệnh nhân</label>
+          <div class="input-with-icon">
+            <svg class="icon"><use href="#i-search"/></svg>
+            <input type="search" id="dr-patient-search" placeholder="Tìm theo tên, số điện thoại, bệnh nền..." autocomplete="off">
+          </div>
+        </div>
+        <div id="dr-patients" class="stack"></div>
+      </section>
+
+      <!-- ============ VIEW BÁC SĨ: CÁ NHÂN ============ -->
+      <section class="view" data-doctor-view="profile" aria-label="Thông tin bác sĩ">
+        <header class="view-header">
+          <div>
+            <h1>Thông tin bác sĩ</h1>
+            <p>Hồ sơ hành nghề hiển thị cho bệnh nhân khi đặt lịch</p>
+          </div>
+        </header>
+        <div id="dr-profile-card" class="card profile-card"></div>
+        <button type="button" class="btn btn-outline-danger btn-block btn-lg" id="dr-logout-btn">
+          <svg class="icon"><use href="#i-logout"/></svg> Đăng xuất
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================
+    NÚT CẤP CỨU 115 – GHIM CỐ ĐỊNH GÓC MÀN HÌNH, HIỆU ỨNG NHỊP TIM
+  ==================================================================== -->
+  <button type="button" id="emergency-fab" class="emergency-fab" data-open-emergency hidden aria-label="Mở bảng cấp cứu 115">
+    <span class="emergency-fab__ring" aria-hidden="true"></span>
+    <svg class="icon"><use href="#i-siren"/></svg>
+    <span class="emergency-fab__text">CẤP CỨU<strong>115</strong></span>
+  </button>
+
+  <!-- ===================================================================
+    MODAL: THÊM / SỬA THÀNH VIÊN GIA ĐÌNH
+  ==================================================================== -->
+  <div class="modal" id="member-modal" role="dialog" aria-modal="true" aria-labelledby="member-modal-title" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog modal__dialog--lg">
+      <header class="modal__header">
+        <h2 id="member-modal-title">Thêm thành viên gia đình</h2>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Đóng"><svg class="icon"><use href="#i-x"/></svg></button>
+      </header>
+
+      <form id="member-form" class="modal__body" novalidate>
+        <input type="hidden" id="member-id">
+        <div class="alert" data-form-alert hidden></div>
+
+        <!-- Thông tin cơ bản -->
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="m-fullname">Họ và tên <span class="req">*</span></label>
+            <input type="text" id="m-fullname" placeholder="VD: Nguyễn Thị Hoa">
+            <p class="field-error" data-error-for="m-fullname"></p>
+          </div>
+          <div class="form-group">
+            <label for="m-relation">Mối quan hệ <span class="req">*</span></label>
+            <select id="m-relation"></select>
+            <p class="field-error" data-error-for="m-relation"></p>
+          </div>
+          <div class="form-group">
+            <label for="m-gender">Giới tính</label>
+            <select id="m-gender">
+              <option value="">— Chọn —</option>
+              <option value="Nam">Nam</option>
+              <option value="Nữ">Nữ</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="m-dob">Ngày sinh <span class="req">*</span></label>
+            <input type="date" id="m-dob">
+            <p class="field-error" data-error-for="m-dob"></p>
+          </div>
+        </div>
+        <!-- Tuổi & nhóm tuổi tự tính -->
+        <div class="computed-box" id="m-age-info">Nhập ngày sinh để hệ thống tự tính tuổi và nhóm tuổi.</div>
+
+        <!-- Chiều cao, cân nặng -> BMI -->
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="m-height">Chiều cao (cm)</label>
+            <input type="number" id="m-height" min="30" max="250" step="0.5" placeholder="VD: 165">
+            <p class="field-error" data-error-for="m-height"></p>
+          </div>
+          <div class="form-group">
+            <label for="m-weight">Cân nặng (kg)</label>
+            <input type="number" id="m-weight" min="1" max="300" step="0.1" placeholder="VD: 58">
+            <p class="field-error" data-error-for="m-weight"></p>
+          </div>
+        </div>
+        <div class="computed-box" id="m-bmi-info">Nhập chiều cao và cân nặng để tính chỉ số BMI.</div>
+
+        <div class="form-group">
+          <label for="m-bhyt">Mã thẻ BHYT (không bắt buộc)</label>
+          <input type="text" id="m-bhyt" maxlength="15" placeholder="Mã 15 ký tự hoặc 10 số BHXH">
+          <p class="field-error" data-error-for="m-bhyt"></p>
+        </div>
+
+        <!-- Ô THÊM BỆNH NỀN -->
+        <div class="form-group">
+          <label>Bệnh nền</label>
+          <div class="chip-list" id="m-disease-chips"></div>
+          <button type="button" class="btn btn-soft" id="m-disease-toggle" aria-expanded="false" aria-controls="m-disease-panel">
+            <svg class="icon"><use href="#i-plus"/></svg> Thêm bệnh nền
+          </button>
+          <!-- Bảng chọn bệnh nền: phân nhóm, checkbox chọn nhiều, ô tự nhập thêm -->
+          <div class="disease-panel" id="m-disease-panel" hidden>
+            <input type="search" id="m-disease-search" class="disease-panel__search" placeholder="Tìm nhanh bệnh nền...">
+            <div id="m-disease-groups"></div>
+            <div class="disease-panel__custom">
+              <label for="m-disease-custom">Bệnh khác không có trong danh sách</label>
+              <div class="inline-input">
+                <input type="text" id="m-disease-custom" maxlength="80" placeholder="VD: Viêm xoang mạn tính">
+                <button type="button" class="btn btn-primary" id="m-disease-custom-add">Thêm</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ô LƯU Ý ĐẶC BIỆT -->
+        <div class="form-group">
+          <label for="m-notes">Lưu ý đặc biệt dành riêng cho người này</label>
+          <textarea id="m-notes" rows="3" maxlength="500" placeholder="VD: Dị ứng Penicillin; đang dùng thuốc chống đông Warfarin; khó nghe tai trái..."></textarea>
+          <p class="field-hint">Thông tin này sẽ hiển thị nổi bật trong bảng cấp cứu 115.</p>
+        </div>
+      </form>
+
+      <footer class="modal__footer">
+        <button type="button" class="btn btn-ghost" data-close-modal>Hủy</button>
+        <button type="submit" class="btn btn-primary" form="member-form" id="member-submit">Lưu hồ sơ</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+    MODAL: ĐẶT LỊCH TÁI KHÁM NHANH
+  ==================================================================== -->
+  <div class="modal" id="revisit-modal" role="dialog" aria-modal="true" aria-labelledby="revisit-modal-title" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog">
+      <header class="modal__header">
+        <h2 id="revisit-modal-title">Đặt lịch tái khám nhanh</h2>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Đóng"><svg class="icon"><use href="#i-x"/></svg></button>
+      </header>
+      <form id="revisit-form" class="modal__body" novalidate>
+        <input type="hidden" id="rv-history-id">
+        <div class="alert" data-form-alert hidden></div>
+        <!-- Tóm tắt lần khám trước (JS điền) -->
+        <div id="rv-info" class="doctor-info"></div>
+        <div class="form-group">
+          <label for="rv-date">Ngày tái khám</label>
+          <input type="date" id="rv-date" data-min-today required>
+        </div>
+        <div id="rv-slots" class="slot-picker"></div>
+        <div class="choice-group choice-group--compact">
+          <label class="choice-card">
+            <input type="radio" name="rv-payment" value="BHYT" checked>
+            <span class="choice-card__body"><strong>BHYT</strong></span>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="rv-payment" value="Dịch vụ">
+            <span class="choice-card__body"><strong>Dịch vụ</strong></span>
+          </label>
+        </div>
+        <div class="form-group">
+          <label for="rv-note">Tình trạng hiện tại (không bắt buộc)</label>
+          <textarea id="rv-note" rows="2" maxlength="500" placeholder="VD: Đã hết thuốc, huyết áp sáng nay 135/85"></textarea>
+        </div>
+      </form>
+      <footer class="modal__footer">
+        <button type="button" class="btn btn-ghost" data-close-modal>Hủy</button>
+        <button type="submit" class="btn btn-primary" form="revisit-form">Xác nhận tái khám</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+    MODAL: PHIẾU HẸN THÀNH CÔNG
+  ==================================================================== -->
+  <div class="modal" id="success-modal" role="dialog" aria-modal="true" aria-labelledby="success-modal-title" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog modal__dialog--sm">
+      <div class="modal__body success-body">
+        <div class="success-icon"><svg class="icon"><use href="#i-check"/></svg></div>
+        <h2 id="success-modal-title">Đặt lịch thành công!</h2>
+        <div id="success-content" class="ticket"></div>
+      </div>
+      <footer class="modal__footer">
+        <button type="button" class="btn btn-ghost" data-close-modal>Đóng</button>
+        <button type="button" class="btn btn-primary" data-go="appointments">Xem lịch hẹn</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+    MODAL: HỘP XÁC NHẬN (thay cho confirm() mặc định của trình duyệt)
+  ==================================================================== -->
+  <div class="modal" id="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog modal__dialog--sm">
+      <div class="modal__body">
+        <h2 id="confirm-title">Xác nhận</h2>
+        <p id="confirm-message"></p>
+      </div>
+      <footer class="modal__footer">
+        <button type="button" class="btn btn-ghost" id="confirm-cancel">Không</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok">Đồng ý</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+    BẢNG CẤP CỨU 115 – 3 PHẦN: GỌI 115 / CHỌN NGƯỜI GẶP NẠN / SƠ CỨU
+  ==================================================================== -->
+  <div class="modal modal--emergency" id="emergency-modal" role="dialog" aria-modal="true" aria-labelledby="emergency-title" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog modal__dialog--lg emergency-dialog">
+      <header class="emergency-header">
+        <div class="emergency-header__title">
+          <svg class="icon"><use href="#i-siren"/></svg>
+          <h2 id="emergency-title">CẤP CỨU KHẨN CẤP</h2>
+        </div>
+        <button type="button" class="icon-btn icon-btn--light" data-close-modal aria-label="Đóng bảng cấp cứu"><svg class="icon"><use href="#i-x"/></svg></button>
+      </header>
+
+      <div class="modal__body emergency-body">
+        <!-- PHẦN 1: KÍCH HOẠT CUỘC GỌI -->
+        <section class="em-section">
+          <h3 class="em-section__title"><span class="em-step">1</span> Gọi ngay tổng đài cấp cứu</h3>
+          <a href="tel:115" class="btn-call-115">
+            <svg class="icon"><use href="#i-phone"/></svg>
+            <span>GỌI 115</span>
+          </a>
+          <p class="em-hint">Đọc thông tin dưới đây cho điều phối viên 115:</p>
+          <!-- Địa chỉ & SĐT cỡ chữ cực lớn -->
+          <div class="em-bigcard">
+            <p class="em-bigcard__label"><svg class="icon"><use href="#i-map-pin"/></svg> ĐỊA CHỈ NHÀ</p>
+            <p class="em-bigcard__value" id="em-address">...</p>
+          </div>
+          <div class="em-bigcard">
+            <p class="em-bigcard__label"><svg class="icon"><use href="#i-phone"/></svg> SỐ ĐIỆN THOẠI LIÊN HỆ</p>
+            <p class="em-bigcard__value em-bigcard__value--phone" id="em-phone">...</p>
+          </div>
+        </section>
+
+        <!-- PHẦN 2: CHỌN NGƯỜI ĐANG GẶP NẠN -->
+        <section class="em-section">
+          <h3 class="em-section__title"><span class="em-step">2</span> Ai đang gặp nạn?</h3>
+          <div class="victim-list" id="em-victims" role="radiogroup" aria-label="Chọn người gặp nạn"></div>
+          <!-- Kịch bản đọc cho tổng đài -->
+          <div class="em-script">
+            <div class="em-script__head">
+              <strong>Nội dung đọc cho tổng đài 115</strong>
+              <button type="button" class="btn btn-soft btn-sm" id="em-copy-script"><svg class="icon"><use href="#i-copy"/></svg> Sao chép</button>
+            </div>
+            <p id="em-script-text"></p>
+          </div>
+        </section>
+
+        <!-- PHẦN 3: HƯỚNG DẪN SƠ CỨU CÁ NHÂN HÓA -->
+        <section class="em-section">
+          <h3 class="em-section__title"><span class="em-step">3</span> Hướng dẫn sơ cứu trong lúc chờ xe 115</h3>
+          <div id="em-personal-guide"></div>
+        </section>
+
+        <!-- Các tab sơ cứu nhanh phổ biến -->
+        <section class="em-section">
+          <h3 class="em-section__title"><span class="em-step">+</span> Sơ cứu nhanh thường gặp</h3>
+          <div class="em-tabs" id="em-quick-tabs" role="tablist"></div>
+          <div class="em-quick-content" id="em-quick-content"></div>
+        </section>
+
+        <p class="em-disclaimer">
+          <svg class="icon"><use href="#i-alert"/></svg>
+          Hướng dẫn chỉ mang tính hỗ trợ trong lúc chờ nhân viên y tế. Luôn ưu tiên làm theo chỉ dẫn của điều phối viên 115.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vùng hiển thị thông báo nhỏ (toast) góc màn hình -->
+  <!-- ===================================================================
+    MODAL BÁC SĨ: HỒ SƠ SỨC KHỎE NGƯỜI BỆNH
+  ==================================================================== -->
+  <div class="modal" id="dr-record-modal" role="dialog" aria-modal="true" aria-labelledby="dr-record-title" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog modal__dialog--lg">
+      <header class="modal__header">
+        <h2 id="dr-record-title">Hồ sơ người bệnh</h2>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Đóng"><svg class="icon"><use href="#i-x"/></svg></button>
+      </header>
+      <!-- JS điền: thông tin hành chính, chỉ số, bệnh nền, lưu ý, lịch sử khám -->
+      <div class="modal__body" id="dr-record-body"></div>
+      <footer class="modal__footer">
+        <button type="button" class="btn btn-ghost" data-close-modal>Đóng</button>
+        <button type="button" class="btn btn-primary" id="dr-record-examine" hidden>
+          <svg class="icon"><use href="#i-clipboard"/></svg> Ghi kết quả khám
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+    MODAL BÁC SĨ: GHI KẾT QUẢ KHÁM – CHẨN ĐOÁN, KÊ ĐƠN, HẸN TÁI KHÁM
+  ==================================================================== -->
+  <div class="modal" id="dr-result-modal" role="dialog" aria-modal="true" aria-labelledby="dr-result-title" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog modal__dialog--lg">
+      <header class="modal__header">
+        <h2 id="dr-result-title">Ghi kết quả khám</h2>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Đóng"><svg class="icon"><use href="#i-x"/></svg></button>
+      </header>
+      <form id="dr-result-form" class="modal__body" novalidate>
+        <input type="hidden" id="dr-result-appt-id">
+        <div class="alert" data-form-alert hidden></div>
+
+        <!-- Tóm tắt người bệnh + cảnh báo dị ứng / bệnh nền (JS điền) -->
+        <div id="dr-result-summary"></div>
+
+        <div class="form-group">
+          <label for="dr-diagnosis">Chẩn đoán <span class="req">*</span></label>
+          <textarea id="dr-diagnosis" rows="2" maxlength="300" placeholder="VD: Viêm phế quản cấp / Theo dõi hen phế quản"></textarea>
+          <p class="field-error" data-error-for="dr-diagnosis"></p>
+        </div>
+
+        <!-- Đơn thuốc: mỗi dòng 1 thuốc -->
+        <fieldset class="rx-editor">
+          <legend>Đơn thuốc</legend>
+          <p class="field-hint">Để trống nếu không kê thuốc. Hệ thống tự kiểm tra thuốc với dị ứng & bệnh nền đã khai báo.</p>
+          <div id="dr-rx-rows" class="rx-editor__rows"></div>
+          <div id="dr-rx-warnings" class="rx-warnings" aria-live="polite"></div>
+          <button type="button" class="btn btn-soft btn-sm" id="dr-rx-add">
+            <svg class="icon"><use href="#i-plus"/></svg> Thêm thuốc
+          </button>
+        </fieldset>
+
+        <div class="form-group">
+          <label for="dr-advice">Lời dặn của bác sĩ</label>
+          <textarea id="dr-advice" rows="2" maxlength="500" placeholder="VD: Uống nhiều nước, tái khám ngay nếu sốt cao trên 39°C"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="dr-revisit-date">Hẹn tái khám</label>
+          <div class="revisit-picker">
+            <input type="date" id="dr-revisit-date">
+            <div class="revisit-picker__quick">
+              <button type="button" class="quick-chip" data-revisit-days="7">+7 ngày</button>
+              <button type="button" class="quick-chip" data-revisit-days="14">+14 ngày</button>
+              <button type="button" class="quick-chip" data-revisit-days="30">+1 tháng</button>
+              <button type="button" class="quick-chip" data-revisit-days="0">Không hẹn</button>
+            </div>
+          </div>
+          <p class="field-hint">Người bệnh sẽ thấy ngày hẹn và đặt lịch tái khám nhanh trong ứng dụng.</p>
+          <p class="field-error" data-error-for="dr-revisit-date"></p>
+        </div>
+      </form>
+      <footer class="modal__footer">
+        <button type="button" class="btn btn-ghost" data-close-modal>Hủy</button>
+        <button type="submit" class="btn btn-primary" form="dr-result-form" id="dr-result-submit">
+          <svg class="icon"><use href="#i-check"/></svg> Hoàn tất khám
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ===================================================================
+    NẠP JAVASCRIPT – ĐÚNG THỨ TỰ PHỤ THUỘC:
+    data.js (dữ liệu + API) -> accounts.js -> auth.js -> family.js -> emergency.js -> doctor.js -> app.js (khởi động)
+  ==================================================================== -->
+  <script src="js/data.js"></script>
+  <!-- Tài khoản có sẵn để chạy thử (xóa dòng này khi dùng máy chủ thật) -->
+  <script src="js/accounts.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/family.js"></script>
+  <script src="js/emergency.js"></script>
+  <script src="js/doctor.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

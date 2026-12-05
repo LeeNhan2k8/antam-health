@@ -1,0 +1,14 @@
+{
+  "name": "antam-health",
+  "version": "1.0.0",
+  "description": "An Tâm Health – Đặt lịch khám, hồ sơ sức khỏe gia đình, cấp cứu 115",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
